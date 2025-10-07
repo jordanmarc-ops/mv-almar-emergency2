@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MV ALMAR – Emergency Dashboard</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+    .signal {
+      font-family: monospace;
+      letter-spacing: 2px;
+      font-size: 16px;
+    }
+    .boat-section {
+      background: #f8fafc;
+      border-radius: 8px;
+      padding: 20px;
+      margin-top: 30px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+    }
+    .crew-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .crew-item {
+      padding: 8px;
+      background: white;
+      border-left: 3px solid #3b82f6;
+      font-size: 13px;
+    }
+    .role {
+      font-weight: bold;
+      color: #1e40af;
+    }
+  </style>
+</head>
+<body class="bg-gray-50">
+
+<div class="max-w-6xl mx-auto p-4">
+
+  <h1 class="text-2xl md:text-3xl font-bold text-blue-800 text-center mb-2">MV ALMAR – EMERGENCY DASHBOARD</h1>
+  <p class="text-center text-gray-600 mb-6">Bulk Carrier • Marshall Islands • Call Sign: V7WJ3 • Crew: 14</p>
+
+  <!-- Search -->
+  <input type="text" id="search" class="w-full p-3 mb-6 border border-gray-300 rounded-lg shadow-sm" placeholder="Search crew member...">
+
+  <!-- Tabs -->
+  <div class="flex flex-wrap gap-1 mb-6">
+    <button class="tab-btn px-4 py-2 font-medium rounded-t-lg border border-gray-300 bg-white" data-tab="fire">
+      <i class="fas fa-fire text-red-500 mr-2"></i> FIRE
+    </button>
+    <button class="tab-btn px-4 py-2 font-medium rounded-t-lg border border-gray-300 bg-white" data-tab="fog">
+      <i class="fas fa-cloud-fog text-gray-500 mr-2"></i> FOG
+    </button>
+    <button class="tab-btn px-4 py-2 font-medium rounded-t-lg border border-gray-300 bg-white" data-tab="abandon">
+      <i class="fas fa-ship text-amber-500 mr-2"></i> ABANDON
+    </button>
+    <button class="tab-btn px-4 py-2 font-medium rounded-t-lg border border-gray-300 bg-white" data-tab="mob">
+      <i class="fas fa-person-swimming text-blue-500 mr-2"></i> MAN OVERBOARD
+    </button>
+    <button class="tab-btn px-4 py-2 font-medium rounded-t-lg border border-gray-300 bg-white" data-tab="boats">
+      <i class="fas fa-life-ring text-green-500 mr-2"></i> LIFEBOAT ALLOCATION
+    </button>
+  </div>
+
+  <!-- Signal bar -->
+  <div id="signal-bar" class="mb-6 p-3 bg-white border border-gray-200 rounded-lg text-center font-mono text-lg"></div>
+
+  <!-- Content -->
+  <div id="content" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+
+  <!-- Lifeboat Allocation Section (hidden by default, shown via tab) -->
+  <div id="boats-content" class="tab-content boat-section">
+    <h2 class="text-xl font-bold text-blue-800 mb-4">🚤 LIFEBOAT ALLOCATION</h2>
+
+    <div class="mb-6">
+      <h3 class="font-bold text-lg text-gray-800">Lifeboat No. 1 (Starboard – 20 persons)</h3>
+      <div class="crew-list">
+        <div class="crew-item"><span class="role">First Officer</span> – Boat Captain</div>
+        <div class="crew-item"><span class="role">Deckhand</span> – Maneuvering</div>
+        <div class="crew-item"><span class="role">Seafarer No. 1</span> – Maneuvering</div>
+        <div class="crew-item"><span class="role">Cook</span> – Assigned Passenger</div>
+        <div class="crew-item"><span class="role">Seafarer No. 2</span> – Maneuvering & Assistance</div>
+        <div class="crew-item"><span class="role">Seafarer No. 3</span> – Assistance</div>
+        <div class="crew-item"><span class="role">Second Engineer</span> – Support Technician</div>
+      </div>
+    </div>
+
+    <div>
+      <h3 class="font-bold text-lg text-gray-800">Lifeboat No. 2 (Port – 20 persons)</h3>
+      <div class="crew-list">
+        <div class="crew-item"><span class="role">Second Officer</span> – Boat Captain</div>
+        <div class="crew-item"><span class="role">Captain</span> – General Supervision</div>
+        <div class="crew-item"><span class="role">Third Officer</span> – Communications Officer</div>
+        <div class="crew-item"><span class="role">Engineer</span> – Technical Control</div>
+        <div class="crew-item"><span class="role">Seafarer No. 5</span> – Assistant</div>
+        <div class="crew-item"><span class="role">Seafarer No. 6</span> – Assistant</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  const crewData = [
+    { id: 1, name: "Captain", rank: "Master", fire: "Direct all emergency ops from bridge. Final decision on CO₂ use.", fog: "Direct bridge ops. Final authority on course/speed.", abandon: "Lifeboat No. 2 – General Supervision. Embarks last.", mob: "Assume command. Choose recovery method (Williamson/Scharnow)." },
+    { id: 2, name: "First Officer", rank: "Chief Officer", fire: "Coordinate fire teams. Supervise SCBA & hoses.", fog: "Radar/AIS watch. Verify fog signals.", abandon: "Lifeboat No. 1 – Commander", mob: "Launch MOB buoy, smoke float, strobe. Coordinate rescue." },
+    { id: 3, name: "Second Officer", rank: "Second Officer", fire: "Navigation, watertight doors, fire pumps, GMDSS.", fog: "Safety Control Centre. VHF comms. Adjust speed.", abandon: "Lifeboat No. 2 – Commander", mob: "Execute MOB manoeuvre. Track on radar." },
+    { id: 4, name: "Third Officer", rank: "Third Officer", fire: "Liaison deck/machinery. Support brigades.", fog: "Dedicated lookout. Verify sound signals.", abandon: "Lifeboat No. 1 – Evacuation Coordinator", mob: "Exclusive visual lookout. Report position continuously." },
+    { id: 5, name: "Deckhand", rank: "Deckhand", fire: "Lead deck brigade. Deploy hoses.", fog: "Assist on bridge. Clean sensors.", abandon: "Lifeboat No. 1 – Maneuvering", mob: "Prepare and lower Lifeboat No. 1." },
+    { id: 6, name: "Seafarer No. 1", rank: "Seafarer", fire: "Transport extinguishers. Support hose deployment.", fog: "Bow lookout (if safe).", abandon: "Lifeboat No. 1 – Maneuvering", mob: "Deploy lifebuoys, smoke floats." },
+    { id: 7, name: "Seafarer No. 2", rank: "Seafarer", fire: "SCBA entry. Assess fire origin. Use CO₂ on electrical fires.", fog: "Assist Second Officer (data logging).", abandon: "Lifeboat No. 1 – Maneuvering & Assistance", mob: "Wear immersion suit. Prepare to enter water with harness." },
+    { id: 8, name: "Seafarer No. 3", rank: "Seafarer", fire: "Assist SCBA team. Safety attendant.", fog: "Prepare emergency equipment (flares, lights, whistles).", abandon: "Lifeboat No. 1 – Assistant", mob: "Prepare heaving lines, hooks, VHF radio. First aid ready." },
+    { id: 9, name: "Cook", rank: "Cook", fire: "Reserve brigade. Carry blankets, extinguishers, first aid.", fog: "Provide hot drinks. Support morale.", abandon: "Lifeboat No. 1 – Assigned Passenger / Safety Guide", mob: "Prepare blankets, hot drinks, first aid for recovered person." },
+    { id: 10, name: "Engineer", rank: "Chief Engineer", fire: "Secure fuel/ventilation. Prepare CO₂ system.", fog: "Ensure engine responsiveness. Ready for astern orders.", abandon: "Lifeboat No. 2 – Technical Control", mob: "Coordinate engine room. Stop engines if necessary." },
+    { id: 11, name: "Second Engineer", rank: "Second Engineer", fire: "Monitor pumps, sprinklers, emergency generator.", fog: "Control Room watch. Maintain radio comms.", abandon: "Lifeboat No. 2 – Assistant / Final Checks", mob: "Monitor systems. Prepare breathing apparatus." },
+    { id: 12, name: "Seafarer No. 4", rank: "Seafarer", fire: "Engine brigade. Close valves/hatches.", fog: "Technical support in engine room.", abandon: "Lifeboat No. 2 – Assistant", mob: "Liaison deck/machinery. Prepare rescue lights/radios." },
+    { id: 13, name: "Seafarer No. 5", rank: "Seafarer", fire: "Logistical support. Carry SCBA, water, tools.", fog: "Messenger if comms fail.", abandon: "Lifeboat No. 2 – Final Lookout (ensure no one remains)", mob: "Record MOB data (time, position, weather)." },
+    { id: 14, name: "Seafarer No. 6", rank: "Seafarer", fire: "Secure bridge/unaffected areas. Keep routes clear.", fog: "Secure hatches/doors. Remove loose deck items.", abandon: "Lifeboat No. 2 – Emergency Equipment Transport", mob: "Prepare searchlights, flares, strobes for visibility." }
+  ];
+
+  const signals = {
+    fire: "──────────────",
+    fog: "─── • •",
+    abandon: "• • • • • • • ───────────",
+    mob: "• • •"
+  };
+
+  const tabs = document.querySelectorAll('.tab-btn');
+  const content = document.getElementById('content');
+  const boatsContent = document.getElementById('boats-content');
+  const search = document.getElementById('search');
+  const signalBar = document.getElementById('signal-bar');
+
+  let currentTab = 'fire';
+
+  function renderCards(filter = '') {
+    const filtered = crewData.filter(person =>
+      person.name.toLowerCase().includes(filter.toLowerCase()) ||
+      person.rank.toLowerCase().includes(filter.toLowerCase())
+    );
+
+    content.innerHTML = filtered.map(person => `
+      <div class="bg-white rounded-lg shadow p-4 border-l-4 border-${currentTab === 'fire' ? 'red' : currentTab === 'fog' ? 'gray' : currentTab === 'abandon' ? 'amber' : 'blue'}-500">
+        <h3 class="font-bold text-lg text-gray-800">${person.name}</h3>
+        <p class="text-sm text-gray-600 mb-2">${person.rank}</p>
+        <p class="text-sm text-gray-700">${person[currentTab]}</p>
+      </div>
+    `).join('');
+  }
+
+  tabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      tabs.forEach(t => t.classList.remove('bg-white', 'border-b-2', 'border-blue-500'));
+      tab.classList.add('bg-white', 'border-b-2', 'border-blue-500');
+      currentTab = tab.dataset.tab;
+
+      // Hide all content
+      content.style.display = 'none';
+      boatsContent.classList.remove('active');
+
+      if (currentTab === 'boats') {
+        boatsContent.classList.add('active');
+        signalBar.style.display = 'none';
+      } else {
+        content.style.display = 'grid';
+        signalBar.style.display = 'block';
+        signalBar.innerHTML = `<strong>${currentTab.toUpperCase()} ALARM:</strong> <span class="signal text-${currentTab === 'fire' ? 'red' : currentTab === 'fog' ? 'gray' : currentTab === 'abandon' ? 'amber' : 'blue'}-600">${signals[currentTab]}</span>`;
+        renderCards(search.value);
+      }
+    });
+  });
+
+  search.addEventListener('input', () => {
+    if (currentTab !== 'boats') {
+      renderCards(search.value);
+    }
+  });
+
+  // Handle URL parameter (e.g., ?crew=Captain)
+  window.addEventListener('load', () => {
+    const urlParams = new URLSearchParams(window.location.search);
+    const crewName = urlParams.get('crew');
+    if (crewName) {
+      document.getElementById('search').value = crewName;
+      // Switch to "abandon" tab by default (most relevant)
+      tabs.forEach(t => {
+        if (t.dataset.tab === 'abandon') {
+          t.click();
+        }
+      });
+      renderCards(crewName);
+    } else {
+      // Init default tab
+      tabs[0].click();
+    }
+  });
+</script>
+
+</body>
+</html>
